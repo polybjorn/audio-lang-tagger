@@ -10,6 +10,10 @@ home video, digitised archive footage, a film. A media library is just the
 thing that produces thousands of them at once, which is what the saved queue,
 the sweep and the unattended pass are shaped around.
 
+Source, issues and releases live on
+[CodeFloe](https://codefloe.com/polybjorn/audio-lang-tagger). The
+[GitHub copy](https://github.com/polybjorn/audio-lang-tagger) mirrors it.
+
 The edit is a track-header change, not a remux: nothing is re-encoded, no data
 is copied, and a 40 GB file is tagged in well under a second. Players stop
 labelling those tracks "Unknown", and any later pass that strips unwanted audio
@@ -37,7 +41,7 @@ mkdir -p ~/.local/share/whisper
 curl -L -o ~/.local/share/whisper/ggml-base.bin \
   https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
 
-curl -LO https://github.com/polybjorn/audio-lang-tagger/releases/latest/download/audio-lang-tagger.py
+curl -LO https://codefloe.com/polybjorn/audio-lang-tagger/releases/download/v1.9.2/audio-lang-tagger.py
 chmod +x audio-lang-tagger.py
 ./audio-lang-tagger.py --list /path/to/your/video   # count untagged tracks, change nothing
 ./audio-lang-tagger.py /path/to/your/video          # tag, confirming each track
@@ -47,19 +51,22 @@ If anything is missing the tool says exactly what and how to install it, and
 `--show-config` prints every resolved path and connection. For your PATH:
 `install -m 755 audio-lang-tagger.py ~/.local/bin/`.
 
-That URL always serves the newest stable release, never a beta or an
-unreleased `main`. To update, download it again.
+That URL names the newest stable release, never a beta or an unreleased
+`main`, and each release moves it on. To update, download the one this README
+names now.
 
 ### Testing a beta
 
-Betas are published as pre-releases, which `latest` skips. Fetch one by its tag
-from the [releases page](https://github.com/polybjorn/audio-lang-tagger/releases):
+Betas are published as pre-releases, which the install URL never names. Fetch
+one by its tag from the
+[releases page](https://codefloe.com/polybjorn/audio-lang-tagger/releases),
+putting the tag in place of `vX.Y.Z-beta.N`:
 
 ```
-curl -LO https://github.com/polybjorn/audio-lang-tagger/releases/download/v1.9.0-beta.1/audio-lang-tagger.py
+curl -LO https://codefloe.com/polybjorn/audio-lang-tagger/releases/download/vX.Y.Z-beta.N/audio-lang-tagger.py
 ```
 
-`--version` then prints the beta tag. Go back to stable with the `latest` URL
+`--version` then prints the beta tag. Go back to stable with the install URL
 above.
 
 ## Usage

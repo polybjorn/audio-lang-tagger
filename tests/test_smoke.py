@@ -56,6 +56,20 @@ class Changelog(unittest.TestCase):
         self.assertTrue("".join(section).strip(), f"{heading} is empty")
 
 
+class InstallUrl(unittest.TestCase):
+    """Forgejo has no releases/latest/download link, so the README names the
+    release by version and a stable bump that forgets it would keep installing
+    the old one. A beta leaves the README on the last stable release."""
+
+    def test_readme_installs_current_stable(self):
+        version = load_module().__version__
+        if "-" in version:
+            self.skipTest(f"{version} is a pre-release")
+        url = ("https://codefloe.com/polybjorn/audio-lang-tagger/releases/download/"
+               f"v{version}/audio-lang-tagger.py")
+        self.assertIn(url, (SCRIPT.parent / "README.md").read_text())
+
+
 class Formatters(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
