@@ -1,4 +1,5 @@
-# Publishes a GitHub release for every pushed v* tag, with the script attached,
+# Publishes a release for every pushed v* tag, with the script attached, on
+# GitHub and on CodeFloe, which runs this same file from the snapshot,
 # so the README's releases/latest/download URL always serves a tagged build
 # rather than whatever is on main. A tag with a hyphen (v1.9.0-beta.1) becomes a
 # pre-release, which `latest` skips. The tag has to match `--version`, or the
@@ -43,5 +44,18 @@ jobs:
           fi
           pre=()
           case "$GITHUB_REF_NAME" in *-*) pre=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" audio-lang-tagger.py \
-            --title "$GITHUB_REF_NAME" --verify-tag --notes-file notes.md "${pre[@]}"
+          if [ "$GITHUB_SERVER_URL" = https://github.com ]; then
+            gh release create "$GITHUB_REF_NAME" audio-lang-tagger.py \
+              --title "$GITHUB_REF_NAME" --verify-tag --notes-file notes.md "${pre[@]}"
+            exit 0
+          fi
+          # Forgejo has no gh. The tag that triggered this run already exists,
+          # so the release attaches to it rather than creating one.
+          api="$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/releases"
+          body=$(python3 -c 'import json,sys; print(json.dumps({"tag_name": sys.argv[1], "name": sys.argv[1], "body": open("notes.md").read(), "prerelease": sys.argv[2] == "1"}))' \
+            "$GITHUB_REF_NAME" "${#pre[@]}")
+          id=$(curl -fsS -X POST -H "Authorization: token $GH_TOKEN" \
+            -H 'Content-Type: application/json' -d "$body" "$api" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+          curl -fsS -X POST -H "Authorization: token $GH_TOKEN" \
+            -F attachment=@audio-lang-tagger.py "$api/$id/assets?name=audio-lang-tagger.py" > /dev/null
